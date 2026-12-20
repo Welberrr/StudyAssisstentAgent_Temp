@@ -23,4 +23,41 @@ export class Chat {
     const html = marked.parse(content, { async: false }) as string;
     return this.sanitizer.bypassSecurityTrustHtml(html);
   }
+
+  sendMessage() {
+  const text = this.userInput().trim();
+
+  if (!text || this.isLoading()) {
+    return;
+  }
+
+  this.messages.update((list) => [
+    ...list,
+    { role: 'user', content: text, timestamp: new Date() },
+  ]);
+
+  this.userInput.set('');
+  this.isLoading.set(true);
+
+  this.chatService.sendMessage(text).subscribe({
+    next: (res) => {
+      this.messages.update((list) => [
+        ...list,
+        { role: 'assistant', content: res.reply, timestamp: new Date() },
+      ]);
+      this.isLoading.set(false);
+    },
+    error: () => {
+      this.messages.update((list) => [
+        ...list,
+        {
+          role: 'assistant',
+          content: 'Erro ao conectar com o Tutor. Verifique se o n8n está ativo.',
+          timestamp: new Date(),
+        },
+      ]);
+      this.isLoading.set(false);
+    },
+  });
+}
 }
