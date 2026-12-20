@@ -1,1 +1,3 @@
-<p>chat works!</p>
+@for (msg of messages(); track $index) {
+  <div [innerHTML]="renderMarkdown(msg.content)"></div>
+}
